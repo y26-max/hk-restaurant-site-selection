@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hong Kong Restaurant Locator{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css">
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+    <nav class="bg-blue-700 text-white shadow">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex flex-wrap justify-between min-h-14 items-center gap-3 py-3">
+                <a href="/" class="text-lg font-bold tracking-wide">🍽️ Restaurant Locator</a>
+                <div class="hidden md:flex md:flex-wrap justify-end gap-x-4 gap-y-2 text-sm items-center">
+                    <a href="/map" class="hover:text-blue-200">Map Search</a>
+                    <a href="/analysis/population" class="hover:text-blue-200">Population</a>
+                    <a href="/analysis/rent" class="hover:text-blue-200">Rent Analysis</a>
+                    <a href="/analysis/facility" class="hover:text-blue-200">Nearby Amenities</a>
+
+                    
+                    <div id="navGuest" class="flex items-center space-x-6">
+                        <a href="/login" class="hover:text-blue-200">Sign in</a>
+                        <a href="/register" class="px-3 py-1.5 bg-white text-blue-700 rounded hover:bg-blue-50 font-medium">Sign up</a>
+                    </div>
+
+                    
+                    <div id="navUser" class="hidden items-center">
+                        <div class="relative group py-2">
+                            <button class="flex items-center gap-1 hover:text-blue-200 focus:outline-none">
+                                <span>Account</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div class="absolute right-0 top-full w-40 bg-white rounded-lg shadow-lg py-2 hidden group-hover:block z-50">
+                                <a href="/dashboard" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">Dashboard</a>
+                                <a href="/projects" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">My Projects</a>
+                                <a href="/favorites" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">Saved Premises</a>
+                                <div class="border-t border-gray-100 my-1"></div>
+                                <span id="navUsername" class="block px-4 py-2 text-xs text-gray-400">User</span>
+                                <button onclick="logout()" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Sign out</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 text-gray-300 py-6 text-center text-sm">
+    </footer>
+
+    <div id="toast" class="fixed bottom-5 right-5 bg-gray-800 text-white px-4 py-2 rounded shadow hidden"></div>
+
+    <script src="/static/js/i18n.js?v=en-v1"></script>
+    <script src="/static/js/common.js?v=en-v1"></script>
+    <script>updateNavbar();</script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

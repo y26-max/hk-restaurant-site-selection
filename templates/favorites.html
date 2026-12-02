@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Premises - Hong Kong Restaurant Locator{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-bold mb-6">Saved Premises</h1>
+    <div id="favoritesList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <p class="text-gray-500 col-span-full">Loading...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+requireAuth();
+
+async function loadFavorites() {
+    const res = await fetchAPI('/api/users/favorites');
+    const container = document.getElementById('favoritesList');
+    if (!res.ok) {
+        container.innerHTML = '<p class="text-red-500">Could not load data.</p>';
+        return;
+    }
+    const favorites = await res.json();
+    if (!favorites.length) {
+        container.innerHTML = '<p class="text-gray-500 col-span-full">No saved premises yet. <a href="/map" class="text-blue-700 underline">Search the Map</a></p>';
+        return;
+    }
+    container.innerHTML = favorites.map(f => `
+        <div class="bg-white rounded-xl shadow p-6">
+            <h3 class="text-lg font-bold mb-2">${f.shop.name}</h3>
+            <p class="text-sm text-gray-600 mb-1">${f.shop.address}</p>
+            <p class="text-sm text-gray-600 mb-3">${f.district ? f.district.name_zh : ''}</p>
+            <div class="text-sm space-y-1 mb-4">
+                <p>Area：${f.shop.area_sqft} sqft</p>
+                <p>Monthly Rent：${formatCurrency(f.shop.monthly_rent)}</p>
+                <p>Per sq ft：${formatCurrency(f.shop.rent_per_sqft)}</p>
+            </div>
+            <button onclick="removeFavorite(${f.id})" class="w-full bg-red-600 text-white py-1.5 rounded hover:bg-red-700 text-sm">Remove from Saved</button>
+        </div>
+    `).join('');
+}
+
+async function removeFavorite(id) {
+    const res = await fetchAPI(`/api/users/favorites/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+        showToast('Removed from saved premises.', 'success');
+        loadFavorites();
+    } else {
+        showToast('Action failed.', 'error');
+    }
+}
+
+loadFavorites();
+</script>
+{% endblock %}

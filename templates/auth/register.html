@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Sign up - Hong Kong Restaurant Locator{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-12 px-4">
+    <div class="bg-white rounded-xl shadow p-8">
+        <h1 class="text-2xl font-bold mb-6 text-center">Create an account</h1>
+        <form id="registerForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Username</label>
+                <input type="text" name="username" required minlength="3" class="mt-1 w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Email</label>
+                <input type="email" name="email" required class="mt-1 w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Password</label>
+                <input type="password" name="password" required minlength="6" class="mt-1 w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Full Name</label>
+                <input type="text" name="full_name" class="mt-1 w-full border rounded-lg px-3 py-2">
+            </div>
+            <button type="submit" class="w-full bg-blue-700 text-white py-2 rounded-lg hover:bg-blue-800 font-semibold">Sign up</button>
+        </form>
+        <p class="mt-4 text-center text-sm text-gray-600">
+            Already have an account? <a href="/login" class="text-blue-700 hover:underline">Sign in</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const payload = {
+        username: form.username.value,
+        email: form.email.value,
+        password: form.password.value,
+        full_name: form.full_name.value,
+    };
+    const res = await fetchAPI('/api/auth/register', {
+        method: 'POST',
+        body: payload,
+    });
+    if (res.ok) {
+        showToast('Registration successful. Please sign in.', 'success');
+        window.location.href = '/login';
+    } else {
+        const err = await res.json();
+        showToast(err.detail || 'Registration failed.', 'error');
+    }
+});
+</script>
+{% endblock %}

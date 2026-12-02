@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Hong Kong Restaurant Locator{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-bold mb-8">Welcome back, <span id="userName">User</span></h1>
+
+    <div class="grid md:grid-cols-4 gap-6 mb-10">
+        <div class="bg-white rounded-xl shadow p-6 text-center">
+            <div class="text-3xl font-bold text-blue-700" id="projectCount">0</div>
+            <div class="text-gray-600">Location Projects</div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6 text-center">
+            <div class="text-3xl font-bold text-red-700" id="favoriteCount">0</div>
+            <div class="text-gray-600">Saved Premises</div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6 text-center">
+            <div class="text-3xl font-bold text-green-700">18</div>
+            <div class="text-gray-600">Districts Covered</div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6 text-center">
+            <div class="text-3xl font-bold text-purple-700">5</div>
+            <div class="text-gray-600">Scoring Categories</div>
+        </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8">
+        <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="text-xl font-bold mb-4">Quick Actions</h2>
+            <div class="space-y-3">
+                <a href="/projects/create" class="block w-full text-center bg-blue-700 text-white py-2 rounded-lg hover:bg-blue-800">Create a Location Project</a>
+                <a href="/map" class="block w-full text-center bg-green-700 text-white py-2 rounded-lg hover:bg-green-800">Open Map Search</a>
+                <a href="/favorites" class="block w-full text-center bg-red-700 text-white py-2 rounded-lg hover:bg-red-800">View Saved Premises</a>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="text-xl font-bold mb-4">Recent Searches</h2>
+            <ul id="historyList" class="divide-y text-sm text-gray-600">
+                <li class="py-2">Loading...</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+requireAuth();
+
+async function initDashboard() {
+    const user = await loadCurrentUser();
+    if (user) {
+        document.getElementById('userName').textContent = user.full_name || user.username;
+    }
+
+    const [projectsRes, favsRes, historyRes] = await Promise.all([
+        fetchAPI('/api/projects/'),
+        fetchAPI('/api/users/favorites'),
+        fetchAPI('/api/users/search-history'),
+    ]);
+
+    if (projectsRes.ok) {
+        const projects = await projectsRes.json();
+        document.getElementById('projectCount').textContent = projects.length;
+    }
+    if (favsRes.ok) {
+        const favs = await favsRes.json();
+        document.getElementById('favoriteCount').textContent = favs.length;
+    }
+    if (historyRes.ok) {
+        const history = await historyRes.json();
+        const list = document.getElementById('historyList');
+        if (history.length === 0) {
+            list.innerHTML = '<li class="py-2">No search history yet.</li>';
+        } else {
+            list.innerHTML = history.slice(0, 8).map(h => {
+                const filters = h.filters || {};
+                return `<li class="py-2">
+                    <div class="font-medium">${uiLabel(h.query) || 'Map Search'}</div>
+                    <div class="text-xs text-gray-400">${new Date(h.created_at).toLocaleString('en-HK')}</div>
+                </li>`;
+            }).join('');
+        }
+    }
+}
+initDashboard();
+</script>
+{% endblock %}

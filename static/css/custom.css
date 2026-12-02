@@ -1,0 +1,19 @@
+.custom-marker {
+    background: transparent;
+    border: none;
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: 0.5rem;
+}
+
+.chart-container {
+    position: relative;
+    height: 320px;
+    width: 100%;
+}
+
+#toast {
+    transition: opacity 0.3s;
+    z-index: 9999;
+}

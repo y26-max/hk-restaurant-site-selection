@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}My Projects - Hong Kong Restaurant Locator{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">My Location Projects</h1>
+        <a href="/projects/create" class="bg-blue-700 text-white px-4 py-2 rounded-lg hover:bg-blue-800">+ New Project</a>
+    </div>
+
+    <div id="projectList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <p class="text-gray-500 col-span-full">Loading...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+requireAuth();
+
+async function loadProjects() {
+    const res = await fetchAPI('/api/projects/');
+    const container = document.getElementById('projectList');
+    if (!res.ok) {
+        container.innerHTML = '<p class="text-red-500">Could not load data.</p>';
+        return;
+    }
+    const projects = await res.json();
+    if (projects.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 col-span-full">No projects yet. <a href="/projects/create" class="text-blue-700 underline">Create one</a></p>';
+        return;
+    }
+    container.innerHTML = projects.map(p => `
+        <div class="bg-white rounded-xl shadow p-6 hover:shadow-md transition">
+            <h3 class="text-xl font-bold mb-2">${p.name}</h3>
+            <div class="text-sm text-gray-600 space-y-1 mb-4">
+                <p>Cuisine Type：${p.cuisine_type}</p>
+                <p>Target District：${p.target_district ? p.target_district.name_zh : 'Not specified'}</p>
+                <p>Monthly Rent Budget：${formatCurrency(p.monthly_rent_budget)}</p>
+                <p>Area：${p.shop_area_min}-${p.shop_area_max} sqft</p>
+                <p>Status：<span class="px-2 py-0.5 rounded text-xs ${p.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100'}">${p.status}</span></p>
+            </div>
+            <div class="flex space-x-2">
+                <a href="/projects/${p.id}" class="flex-1 text-center bg-blue-700 text-white py-1.5 rounded hover:bg-blue-800 text-sm">View Details</a>
+                <button onclick="deleteProject(${p.id})" class="px-3 py-1.5 border rounded text-red-600 hover:bg-red-50 text-sm">Delete</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function deleteProject(id) {
+    if (!confirm('Delete this project?')) return;
+    const res = await fetchAPI(`/api/projects/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+        showToast('Deleted.', 'success');
+        loadProjects();
+    } else {
+        showToast('Could not delete the project.', 'error');
+    }
+}
+
+loadProjects();
+</script>
+{% endblock %}

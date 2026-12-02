@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Nearby Amenities - Hong Kong Restaurant Locator{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8 w-full">
+  <h1 class="text-3xl font-bold mb-2">Nearby Amenities</h1>
+  <p class="text-gray-500 mb-6">Select a district to view facility counts and locations.</p>
+  <div class="bg-white rounded-xl shadow p-5 mb-6">
+    <div class="flex flex-wrap gap-3 items-center mb-5">
+      <label for="facilityDistrict" class="font-medium">District</label>
+      <select id="facilityDistrict" class="border rounded-lg px-3 py-2"><option value="">Select a district</option></select>
+      <button id="facilityLoad" class="bg-blue-700 text-white px-5 py-2 rounded-lg">View Distribution</button>
+      <span id="facilityStatus" role="status" class="text-sm text-gray-500"></span>
+    </div>
+    <div id="facilitySummary" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+  </div>
+  <div class="bg-white rounded-xl shadow p-5">
+    <h2 class="text-lg font-bold mb-2">Facility Locations</h2>
+    <p class="text-sm text-gray-500 mb-4">Toggle facility types and click markers for details. Cards count all records in the selected district.</p>
+    <div id="facilityFilters" class="flex flex-wrap gap-x-5 gap-y-2 mb-4"></div>
+    <div id="facilityMap" style="height:540px; width:100%; border-radius:12px; z-index:0" aria-label="District facility map"></div>
+  </div>
+  <div class="mt-5 text-sm text-gray-600 leading-7">
+    <p><b>Transport：</b>MTR Stations、Bus Stops</p>
+    <p><b>Nearby Amenities：</b>Education (schools, kindergartens, colleges and universities), offices, malls and residential buildings</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/facility_analysis.js?v=en-v1"></script>
+{% endblock %}

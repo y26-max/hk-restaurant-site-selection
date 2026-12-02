@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in - Hong Kong Restaurant Locator{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto mt-16 px-4">
+    <div class="bg-white rounded-xl shadow p-8">
+        <h1 class="text-2xl font-bold mb-6 text-center">Sign in</h1>
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Username</label>
+                <input type="text" name="username" required class="mt-1 w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Password</label>
+                <input type="password" name="password" required class="mt-1 w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+            </div>
+            <button type="submit" class="w-full bg-blue-700 text-white py-2 rounded-lg hover:bg-blue-800 font-semibold">Sign in</button>
+        </form>
+        <p class="mt-4 text-center text-sm text-gray-600">
+            New here? <a href="/register" class="text-blue-700 hover:underline">Sign up</a>
+        </p>
+        <p class="mt-2 text-center text-xs text-gray-500">
+            Demo account: demo / demo123
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = new FormData(e.target);
+    const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        body: form,
+    });
+    if (res.ok) {
+        const data = await res.json();
+        setToken(data.access_token);
+        showToast('Signed in successfully.', 'success');
+        window.location.href = '/dashboard';
+    } else {
+        showToast('Invalid username or password.', 'error');
+    }
+});
+</script>
+{% endblock %}

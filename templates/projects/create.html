@@ -1,0 +1,115 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Project - Hong Kong Restaurant Locator{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-bold mb-6">Create a Location Project</h1>
+
+    <form id="projectForm" class="bg-white rounded-xl shadow p-8 space-y-6">
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Project Name</label>
+            <input type="text" name="name" required class="mt-1 w-full border rounded-lg px-3 py-2">
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Cuisine Type</label>
+                <select name="cuisine_type" required class="mt-1 w-full border rounded-lg px-3 py-2">
+                    <option value="中式快餐">Chinese Fast Food</option>
+                    <option value="茶餐厅">Cha Chaan Teng</option>
+                    <option value="粤菜">Cantonese</option>
+                    <option value="川菜">Sichuan</option>
+                    <option value="日式料理">Japanese</option>
+                    <option value="韩式料理">Korean</option>
+                    <option value="西式简餐">Western Casual Dining</option>
+                    <option value="咖啡店">Cafes</option>
+                    <option value="奶茶店">Bubble Tea</option>
+                    <option value="火锅">Hot Pot</option>
+                    <option value="烧烤">Barbecue</option>
+                    <option value="甜品店">Desserts</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Target District</label>
+                <select name="target_district_id" class="mt-1 w-full border rounded-lg px-3 py-2">
+                    <option value="">All Districts</option>
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Monthly Rent Budget (HK$)</label>
+            <input type="number" name="monthly_rent_budget" required min="1" class="mt-1 w-full border rounded-lg px-3 py-2">
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Minimum Area (sqft)</label>
+                <input type="number" name="shop_area_min" value="200" min="50" class="mt-1 w-full border rounded-lg px-3 py-2">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Maximum Area (sqft)</label>
+                <input type="number" name="shop_area_max" value="1500" min="50" class="mt-1 w-full border rounded-lg px-3 py-2">
+            </div>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-700 text-white py-3 rounded-lg hover:bg-blue-800 font-semibold">
+            Create Project
+        </button>
+
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+requireAuth();
+
+async function loadDistricts() {
+    const res = await fetchAPI('/api/search/districts');
+    if (!res.ok) return;
+
+    const districts = await res.json();
+    const select = document.querySelector('[name="target_district_id"]');
+
+    select.innerHTML = '<option value="">All Districts</option>' + districts.map(d =>
+        `<option value="${d.id}">${d.name_zh} (${d.region})</option>`
+    ).join('');
+}
+
+loadDistricts();
+
+document.getElementById('projectForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const form = e.target;
+
+    const payload = {
+        name: form.name.value,
+        cuisine_type: form.cuisine_type.value,
+        target_district_id: form.target_district_id.value ? parseInt(form.target_district_id.value) : null,
+        monthly_rent_budget: parseFloat(form.monthly_rent_budget.value),
+        shop_area_min: parseFloat(form.shop_area_min.value),
+        shop_area_max: parseFloat(form.shop_area_max.value),
+    };
+
+    const res = await fetchAPI('/api/projects/', {
+        method: 'POST',
+        body: payload,
+    });
+
+    if (res.ok) {
+        showToast('Project created.', 'success');
+        window.location.href = '/projects';
+    } else {
+        const err = await res.json();
+        showToast(err.detail || 'Could not create the project.', 'error');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Population - Hong Kong Restaurant Locator{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-bold mb-8">Population Analysis</h1>
+
+    <div class="grid lg:grid-cols-2 gap-8 mb-8">
+        <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="text-lg font-bold mb-4">Population by District</h2>
+            <div class="chart-container">
+                <canvas id="populationChart"></canvas>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="text-lg font-bold mb-4">Population Density (people/km²)</h2>
+            <div class="chart-container">
+                <canvas id="densityChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6 mb-8">
+        <h2 class="text-lg font-bold mb-4">Age Distribution by District</h2>
+        <div class="chart-container">
+            <canvas id="ageChart"></canvas>
+        </div>
+    </div>
+
+    
+    <div class="bg-white rounded-xl shadow p-6">
+        <h2 class="text-lg font-bold mb-2">Median Monthly Household Income by District</h2>
+        <p class="text-sm text-gray-500 mb-4">Source: Census and Statistics Department, 2021 Population Census (median monthly income of economically active domestic households)</p>
+        <div class="grid lg:grid-cols-3 gap-6">
+            
+            <div class="lg:col-span-2" style="position: relative; height: 450px;">
+                <canvas id="incomePieChart"></canvas>
+            </div>
+            
+            <div class="lg:col-span-1">
+                <div id="incomeLegend" class="space-y-1 text-sm max-h-96 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/population_chart.js?v=en-v1"></script>
+<script>
+document.addEventListener('DOMContentLoaded', loadPopulationAnalysis);
+</script>
+{% endblock %}
